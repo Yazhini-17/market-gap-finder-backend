@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: market-gap-finder-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        # Replace with your deployed frontend's exact URL(s), comma-separated,
+        # no trailing slash. Add both while testing if useful, e.g.:
+        # https://market-gap-finder.onrender.com,http://localhost:5173
+        value: https://your-frontend-url.onrender.com
+      - key: DATABASE_URL
+        # MUST point at a real, always-on MySQL instance — Render itself does
+        # not offer managed MySQL (only Postgres), so use a free external
+        # host: Aiven, Railway, Clever Cloud, or similar. Paste the full
+        # mysql+pymysql://user:pass@host:port/dbname URL here in the
+        # Render dashboard (kept out of this file since it's a secret).
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        # The admin login's email. Set to a real address you control.
+        sync: false
+      - key: ADMIN_PASSWORD
+        # The admin login's password. Re-applied to the account on every
+        # startup, so changing this value here and redeploying rotates it.
+        sync: false
